@@ -41,7 +41,7 @@ function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
       <div className="text-[0.65rem] uppercase tracking-[0.2em] text-cyber-text">
         {label}
       </div>
-      <div className="whitespace-pre-wrap text-sm text-cyber-text-bright">
+      <div className="whitespace-pre-wrap break-words text-sm text-cyber-text-bright">
         {children}
       </div>
     </div>

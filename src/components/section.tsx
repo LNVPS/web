@@ -19,7 +19,7 @@ export function PageHeader({
 }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
+      <div className="min-w-0 break-words">
         <h1 className="m-0 text-3xl text-cyber-text-bright">{title}</h1>
         {description && (
           <p className="mt-1 mb-0 text-sm text-cyber-muted">{description}</p>

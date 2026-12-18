@@ -1,11 +1,16 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Subscription } from "../api";
+import {
+  monthlyEquivalent,
+  subscriptionCycle,
+} from "../utils/subscription-cycle";
 import useLogin from "../hooks/login";
 import { CostAmount } from "../components/cost";
 import {
   expiryStatus,
   StatusPill,
+  SubscriptionBilled,
   subscriptionStatus,
 } from "../components/billing";
 import { PageHeader } from "../components/section";
@@ -16,12 +21,13 @@ import { FormattedDate, FormattedMessage } from "react-intl";
 type Category = "active" | "pending" | "expired";
 
 function categorize(sub: Subscription): Category {
-  if (expiryStatus(sub.expires, 30).expired) return "expired";
+  if (expiryStatus(sub.expires, subscriptionCycle(sub).cycleDays).expired)
+    return "expired";
   if (!sub.is_active) return "pending";
   return "active";
 }
 
-function monthlyTotal(sub: Subscription) {
+function subscriptionTotal(sub: Subscription) {
   // Line item prices share the subscription currency.
   const currency = sub.line_items[0]?.price.currency ?? "USD";
   const amount = sub.line_items.reduce((acc, li) => acc + li.price.amount, 0);
@@ -50,7 +56,8 @@ function itemsLabel(sub: Subscription): ReactNode {
 
 /** One subscription row. */
 function SubscriptionRow({ sub }: { sub: Subscription }) {
-  const total = monthlyTotal(sub);
+  const total = subscriptionTotal(sub);
+  const cycle = subscriptionCycle(sub);
   const status = subscriptionStatus(sub);
   return (
     <Link
@@ -93,14 +100,18 @@ function SubscriptionRow({ sub }: { sub: Subscription }) {
       <div className="flex flex-col items-end justify-center shrink-0">
         <span className="text-cyber-text-bright tabular-nums">
           <CostAmount
-            cost={{ ...total, interval_type: "month" }}
+            cost={{
+              ...total,
+              interval_type: cycle.intervalType,
+              interval_amount: cycle.intervalAmount,
+            }}
             converted={false}
             taxable
             companyId={sub.company_id}
           />
         </span>
         <span className="text-[0.6rem] uppercase tracking-[0.2em] text-cyber-muted">
-          <FormattedMessage defaultMessage="per month" />
+          <SubscriptionBilled sub={sub} />
         </span>
       </div>
       <span className="self-center text-cyber-muted group-hover:text-cyber-primary transition-colors">
@@ -217,8 +228,12 @@ export function AccountSubscriptionsPage() {
         // currencies, so we can't collapse to a single figure).
         const totals = new Map<string, number>();
         for (const s of active) {
-          const t = monthlyTotal(s);
-          totals.set(t.currency, (totals.get(t.currency) ?? 0) + t.amount);
+          const t = subscriptionTotal(s);
+          totals.set(
+            t.currency,
+            (totals.get(t.currency) ?? 0) +
+              monthlyEquivalent(t.amount, s.interval_type, s.interval_amount),
+          );
         }
         return (
           <div className="flex flex-col gap-5">

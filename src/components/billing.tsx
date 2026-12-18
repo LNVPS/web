@@ -3,11 +3,36 @@ import { Link } from "react-router-dom";
 import { FormattedDate, FormattedMessage } from "react-intl";
 import { SavedPaymentMethod, Subscription } from "../api";
 import { AsyncButton } from "./button";
-import { CostAmount } from "./cost";
+import { CostAmount, IntervalSuffix } from "./cost";
 import { Card, CardBody, CardTitle } from "./card";
 import { iconColorClass } from "./checkout-method-rows";
 import { Icon } from "./icon";
 import { TimeValue } from "./time-value";
+import { subscriptionCycle } from "../utils/subscription-cycle";
+
+export function SubscriptionBilled({ sub }: { sub: Subscription }) {
+  const { billed, intervalType, intervalAmount } = subscriptionCycle(sub);
+  return (
+    <FormattedMessage
+      defaultMessage="{billed, select, hourly {Billed hourly} daily {Billed daily} monthly {Billed monthly} yearly {Billed yearly} other {Billed every {n} {unit}}}"
+      values={{
+        billed,
+        n: intervalAmount,
+        unit: <IntervalSuffix interval={intervalType} n={intervalAmount} />,
+      }}
+    />
+  );
+}
+
+export function SubscriptionTotalLabel({ sub }: { sub: Subscription }) {
+  const { billed } = subscriptionCycle(sub);
+  return (
+    <FormattedMessage
+      defaultMessage="{billed, select, hourly {Hourly total} daily {Daily total} monthly {Monthly total} yearly {Yearly total} other {Total per cycle}}"
+      values={{ billed }}
+    />
+  );
+}
 
 /**
  * Shared billing views used by both the VM billing page and the subscription
@@ -75,7 +100,7 @@ export function subscriptionStatus(sub: Subscription): {
   tone: BillingTone;
   label: ReactNode;
 } {
-  const st = expiryStatus(sub.expires, 30);
+  const st = expiryStatus(sub.expires, subscriptionCycle(sub).cycleDays);
   if (!sub.is_active && !st.expired) {
     return {
       tone: "warning",

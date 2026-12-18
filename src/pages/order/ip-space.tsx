@@ -66,7 +66,7 @@ export default function OrderIpSpacePage({
             title={<FormattedMessage defaultMessage="Complete Payment" />}
             source={subscriptionRenewalSource(login.api, subscription.id, {
               duration: {
-                intervalType: "month",
+                intervalType: subscription.interval_type,
                 cost: {
                   currency: subscription.line_items[0]?.price.currency ?? "EUR",
                   amount: subscription.line_items.reduce(

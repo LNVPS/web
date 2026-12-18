@@ -23,8 +23,15 @@ export interface ExpiryStatus {
 
 /** Length of one billing cycle in days, used to scale the expiry meter. */
 export function planCycleDays(plan: VmCostPlan): number {
-  const n = plan.interval_amount || 1;
-  switch (plan.interval_type) {
+  return intervalCycleDays(plan.interval_type, plan.interval_amount);
+}
+
+export function intervalCycleDays(
+  intervalType: string | undefined,
+  amount?: number,
+): number {
+  const n = amount || 1;
+  switch (intervalType) {
     case CostPlanIntervalType.HOUR:
       return n / 24;
     case CostPlanIntervalType.DAY:

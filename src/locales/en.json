@@ -62,6 +62,9 @@
   "/0TOL5": {
     "defaultMessage": "Amount"
   },
+  "/1dWis": {
+    "defaultMessage": "{billed, select, hourly {Billed hourly} daily {Billed daily} monthly {Billed monthly} yearly {Billed yearly} other {Billed every {n} {unit}}}"
+  },
   "/2Xcxs": {
     "defaultMessage": "Leave Program"
   },
@@ -1013,9 +1016,6 @@
   "GuLP+V": {
     "defaultMessage": "Renews automatically one day before expiry using your default payment method."
   },
-  "Gw07ly": {
-    "defaultMessage": "Monthly total"
-  },
   "H0SDpi": {
     "defaultMessage": "Passkey registration failed"
   },
@@ -1543,9 +1543,6 @@
   },
   "Rw7iI7": {
     "defaultMessage": "Disable"
-  },
-  "Rw82/V": {
-    "defaultMessage": "per month"
   },
   "RydJAB": {
     "defaultMessage": "Monero"
@@ -2324,9 +2321,6 @@
   "gv8O1e": {
     "defaultMessage": "VPS Offers"
   },
-  "gvPhJ7": {
-    "defaultMessage": "Billed monthly"
-  },
   "h+26/n": {
     "defaultMessage": "Your referral code"
   },
@@ -2767,6 +2761,9 @@
   },
   "oyKw8D": {
     "defaultMessage": "Litecoin"
+  },
+  "ozT3tH": {
+    "defaultMessage": "{billed, select, hourly {Hourly total} daily {Daily total} monthly {Monthly total} yearly {Yearly total} other {Total per cycle}}"
   },
   "p2r80F": {
     "defaultMessage": "Service suspended"

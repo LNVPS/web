@@ -863,6 +863,8 @@ export interface Subscription {
   auto_renewal_enabled: boolean;
   /** Seller company; match against `account.tax[].company_id` for the VAT rate. */
   company_id: number;
+  interval_amount: number;
+  interval_type: CostPlanIntervalType;
   line_items: Array<SubscriptionLineItem>;
 }
 

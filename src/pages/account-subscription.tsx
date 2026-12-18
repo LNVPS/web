@@ -23,8 +23,11 @@ import {
   BillingPaymentsTable,
   BillingStatusCard,
   expiryStatus,
+  SubscriptionBilled,
+  SubscriptionTotalLabel,
   type PaymentRow,
 } from "../components/billing";
+import { subscriptionCycle } from "../utils/subscription-cycle";
 import Spinner from "../components/spinner";
 import { subscriptionResource } from "../utils/subscription-resource";
 import Seo from "../components/seo";
@@ -131,8 +134,8 @@ export function AccountSubscriptionPage() {
   const expires = subscription.expires
     ? new Date(subscription.expires)
     : undefined;
-  // Subscriptions bill monthly, so scale the lease meter against a 30-day cycle.
-  const st = expiryStatus(subscription.expires, 30);
+  const cycle = subscriptionCycle(subscription);
+  const st = expiryStatus(subscription.expires, cycle.cycleDays);
   const pending = !subscription.is_active;
   const tone = pending && !st.expired ? "warning" : st.tone;
   const defaultMethod =
@@ -233,7 +236,7 @@ export function AccountSubscriptionPage() {
             // Feed the monthly total so PaymentFlow can gate methods whose
             // minimum the payment can't meet (e.g. card min on a tiny sub).
             duration: {
-              intervalType: "month",
+              intervalType: cycle.intervalType,
               cost: { currency, amount: totalAmount },
               taxCompanyId: subscription.company_id,
             },
@@ -277,7 +280,8 @@ export function AccountSubscriptionPage() {
                   cost={{
                     currency,
                     amount: totalAmount,
-                    interval_type: "month",
+                    interval_type: cycle.intervalType,
+                    interval_amount: cycle.intervalAmount,
                   }}
                   converted={false}
                   taxable
@@ -319,7 +323,7 @@ export function AccountSubscriptionPage() {
                 />
               )
             }
-            meterRight={<FormattedMessage defaultMessage="Billed monthly" />}
+            meterRight={<SubscriptionBilled sub={subscription} />}
             cta={{
               onClick: () => setShowPayment(true),
               label: pending ? (
@@ -402,7 +406,11 @@ export function AccountSubscriptionPage() {
                     <div className="flex shrink-0 flex-col items-end tabular-nums">
                       <span className="text-cyber-accent">
                         <CostAmount
-                          cost={{ ...li.price, interval_type: "month" }}
+                          cost={{
+                            ...li.price,
+                            interval_type: cycle.intervalType,
+                            interval_amount: cycle.intervalAmount,
+                          }}
                           converted={false}
                           taxable
                           companyId={subscription.company_id}
@@ -431,14 +439,15 @@ export function AccountSubscriptionPage() {
               </div>
               <div className="flex items-center justify-between gap-4 border-t border-cyber-border bg-cyber-panel-light px-4 py-3">
                 <span className="text-[0.65rem] uppercase tracking-[0.2em] text-cyber-text">
-                  <FormattedMessage defaultMessage="Monthly total" />
+                  <SubscriptionTotalLabel sub={subscription} />
                 </span>
                 <span className="text-cyber-text-bright tabular-nums">
                   <CostAmount
                     cost={{
                       currency,
                       amount: totalAmount,
-                      interval_type: "month",
+                      interval_type: cycle.intervalType,
+                      interval_amount: cycle.intervalAmount,
                     }}
                     converted={false}
                     taxable

@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import useLogin from "../hooks/login";
 import classNames from "classnames";
+import { ACCOUNT_NAV_CLASS } from "../utils/account-layout-classes";
 import { FormattedMessage } from "react-intl";
 
 type Login = NonNullable<ReturnType<typeof useLogin>>;
@@ -137,7 +138,7 @@ export default function AccountNav() {
   if (!login) return null;
 
   return (
-    <aside className="flex flex-col gap-5 w-56 shrink-0">
+    <aside className={ACCOUNT_NAV_CLASS}>
       {SECTIONS.map((section, i) => {
         const items = section.items.filter((it) => !it.show || it.show(login));
         if (items.length === 0) return null;

@@ -1,13 +1,17 @@
 import { Outlet } from "react-router-dom";
 import AccountNav from "../components/account-nav";
 import Seo from "../components/seo";
+import {
+  ACCOUNT_CONTENT_CLASS,
+  ACCOUNT_LAYOUT_CLASS,
+} from "../utils/account-layout-classes";
 
 export default function AccountLayout() {
   return (
-    <div className="flex gap-6 items-start">
+    <div className={ACCOUNT_LAYOUT_CLASS}>
       <Seo noindex={true} />
       <AccountNav />
-      <div className="flex-1 min-w-0">
+      <div className={ACCOUNT_CONTENT_CLASS}>
         <Outlet />
       </div>
     </div>

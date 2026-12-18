@@ -1,15 +1,28 @@
 import { describe, expect, test } from "bun:test";
-import {
-  ACCOUNT_CONTENT_CLASS,
-  ACCOUNT_LAYOUT_CLASS,
-  ACCOUNT_NAV_CLASS,
-} from "./account-layout-classes";
+import { existsSync, readFileSync } from "node:fs";
 
-describe("account layout classes", () => {
-  test("stack the nav above the content below the md breakpoint", () => {
-    expect(ACCOUNT_LAYOUT_CLASS).toContain("flex-col md:flex-row");
-    expect(ACCOUNT_NAV_CLASS).toContain("w-full md:w-56");
-    expect(ACCOUNT_NAV_CLASS).toContain("order-last md:order-first");
-    expect(ACCOUNT_CONTENT_CLASS).toContain("w-full md:flex-1");
+const read = (path: string) => {
+  const url = new URL(path, import.meta.url);
+  return existsSync(url) ? readFileSync(url, "utf8") : "";
+};
+
+const accountShell = [
+  "../pages/account-layout.tsx",
+  "./account-layout-classes.ts",
+  "../components/account-nav.tsx",
+]
+  .map(read)
+  .join("\n");
+
+describe("account layout on phones", () => {
+  test("stacks the nav and content below the md breakpoint", () => {
+    expect(accountShell).toContain("flex-col md:flex-row");
+    expect(accountShell).toContain("w-full md:w-56");
+    expect(accountShell).toContain("order-last md:order-first");
+    expect(accountShell).toContain("w-full md:flex-1");
+  });
+
+  test("the nav has no fixed width on phones", () => {
+    expect(accountShell).not.toMatch(/"[^"]*(?<![:\w-])w-56[^"]*"/);
   });
 });

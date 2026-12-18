@@ -44,20 +44,21 @@ describe("subscriptionCycle", () => {
 
 describe("monthlyEquivalent", () => {
   test("normalises each interval to a month", () => {
-    expect(monthlyEquivalent(120, "year")).toBe(10);
+    expect(monthlyEquivalent(120, "year")).toBeCloseTo((120 * 30) / 365);
     expect(monthlyEquivalent(30, "month", 3)).toBe(10);
     expect(monthlyEquivalent(1, "day")).toBe(30);
+    expect(monthlyEquivalent(1, "hour")).toBeCloseTo(720);
     expect(monthlyEquivalent(5, "month")).toBe(5);
   });
 });
 
 const MONTH_LITERAL_ALLOWLIST: Record<string, string> = {
   "src/components/ip-block-card.tsx":
-    "IpSpacePricing carries no interval; IP space is priced per month by the API",
+    "IpSpacePricing (GET /api/v1/ip_space, pricing[]) has only prefix_size, price and setup_fee, no interval field; the API prices IP space per month",
   "src/pages/order/ip-space.tsx":
-    "IpSpacePricing carries no interval; IP space is priced per month by the API",
+    "IpSpacePricing (GET /api/v1/ip_space, pricing[]) has only prefix_size, price and setup_fee, no interval field; the API prices IP space per month",
   "src/pages/account-subscriptions.tsx":
-    "summary total is converted to a month with monthlyEquivalent, so it is monthly by construction",
+    "the summary total sums monthlyEquivalent(...) of every active subscription, so the figure is monthly by construction, labelled Total per month",
 };
 
 describe("hardcoded month registry", () => {

@@ -36,15 +36,8 @@ export function monthlyEquivalent(
   intervalType: string | undefined,
   intervalAmount?: number,
 ): number {
-  const n = intervalAmount || 1;
-  switch (intervalType) {
-    case CostPlanIntervalType.HOUR:
-      return (amount * 720) / n;
-    case CostPlanIntervalType.DAY:
-      return (amount * 30) / n;
-    case CostPlanIntervalType.YEAR:
-      return amount / (12 * n);
-    default:
-      return amount / n;
-  }
+  return (
+    (amount * intervalCycleDays(CostPlanIntervalType.MONTH, 1)) /
+    intervalCycleDays(intervalType, intervalAmount)
+  );
 }
